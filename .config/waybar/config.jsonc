@@ -1,214 +1,283 @@
 // -*- mode: jsonc -*-
 {
-    // "layer": "top", // Waybar at top layer
-    // "position": "bottom", // Waybar position (top|bottom|left|right)
-    "height": 30, // Waybar height (to be removed for auto height)
-    // "width": 1280, // Waybar width
-    "spacing": 4, // Gaps between modules (4px)
-    // Choose the order of the modules
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "spacing": 2,
+    "margin-top": 0,
+    "margin-bottom": 0,
+
     "modules-left": [
+        "custom/launcher",
         "sway/workspaces",
         "sway/mode",
-        "sway/scratchpad"
-    ],
-    "modules-center": [
+        "sway/scratchpad",
         "sway/window"
     ],
+    "modules-center": [
+        "mpd",
+        "custom/media"
+    ],
     "modules-right": [
+        "privacy",
         "idle_inhibitor",
+        "custom/screenshot",
+        "temperature",
+        "backlight",
+        "custom/cpu-usage",
+        "custom/memory-usage",
         "pulseaudio",
         "network",
         "power-profiles-daemon",
-        "cpu",
-        "memory",
-        "temperature",
-        "backlight",
         "sway/language",
         "battery",
         "clock",
-        "tray"
+        "clock#utc",
+        "custom/keyboard",
+        "tray",
+        "custom/power"
     ],
-    // Modules configuration
-    // "sway/workspaces": {
-    //     "disable-scroll": true,
-    //     "all-outputs": true,
-    //     "warp-on-scroll": false,
-    //     "format": "{name}: {icon}",
-    //     "format-icons": {
-    //         "1": "",
-    //         "2": "",
-    //         "3": "",
-    //         "4": "",
-    //         "5": "",
-    //         "urgent": "",
-    //         "focused": "",
-    //         "default": ""
-    //     }
-    // },
-    "keyboard-state": {
-        "numlock": true,
-        "capslock": true,
+
+    "custom/launcher": {
+        "format": "🚀",
+        "tooltip": false,
+        "on-click": "rofi -show drun",
+        "on-click-right": "rofi -show run"
+    },
+
+    "sway/workspaces": {
+        "disable-scroll": false,
+        "all-outputs": true,
+        "warp-on-scroll": false,
         "format": "{name} {icon}",
         "format-icons": {
-            "locked": "",
-            "unlocked": ""
+            "1": "🖥",
+            "2": "🌐",
+            "3": "💼",
+            "4": "🎵",
+            "5": "💬",
+            "urgent": "🚨",
+            "focused": "◉",
+            "default": "○"
         }
     },
+
     "sway/mode": {
         "format": "<span style=\"italic\">{}</span>"
     },
+
     "sway/scratchpad": {
         "format": "{icon} {count}",
         "show-empty": false,
-        "format-icons": ["", ""],
+        "format-icons": ["", "📦"],
         "tooltip": true,
         "tooltip-format": "{app}: {title}"
     },
-    "mpd": {
-        "format": "{stateIcon} {consumeIcon}{randomIcon}{repeatIcon}{singleIcon}{artist} - {album} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) ⸨{songPosition}|{queueLength}⸩ {volume}% ",
-        "format-disconnected": "Disconnected ",
-        "format-stopped": "{consumeIcon}{randomIcon}{repeatIcon}{singleIcon}Stopped ",
-        "unknown-tag": "N/A",
-        "interval": 5,
-        "consume-icons": {
-            "on": " "
-        },
-        "random-icons": {
-            "off": "<span color=\"#f53c3c\"></span> ",
-            "on": " "
-        },
-        "repeat-icons": {
-            "on": " "
-        },
-        "single-icons": {
-            "on": "1 "
-        },
-        "state-icons": {
-            "paused": "",
-            "playing": ""
-        },
-        "tooltip-format": "MPD (connected)",
-        "tooltip-format-disconnected": "MPD (disconnected)"
+
+    "sway/window": {
+        "max-length": 40,
+        "tooltip": false
     },
+
+    "custom/keyboard": {
+        "format": "{}",
+        "return-type": "json",
+        "exec": "$HOME/.config/waybar/scripts/keyboard-leds.sh",
+        "tooltip": true
+    },
+
+    "privacy": {
+        "icon-size": 14,
+        "tooltip": true,
+        "transition_duration": 500,
+        "modules": [
+            { "type": "screenshare", "tooltip": true, "tooltip-icon-size": 24 },
+            { "type": "audio-in", "tooltip": true, "tooltip-icon-size": 24 }
+        ]
+    },
+
+    // Audio visualizer — uncomment after: sudo dnf install cava
+    // "cava": {
+    //     "framerate": 60,
+    //     "autosens": true,
+    //     "bars": 12,
+    //     "bar-delimiter": "",
+    //     "bar-char-underline": "▁",
+    //     "bar-char-overline": "▇",
+    //     "color": { "color1": "#b4befe" }
+    // },
+
+    // MPD (ncmpcpp svira preko MPD-a) — priča direktno sa serverom, ne treba MPRIS
+    "mpd": {
+        "format": "{stateIcon} {artist} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) {volume}%",
+        "format-disconnected": "",
+        "format-stopped": "",
+        "format-paused": "⏸ {artist} - {title}",
+        "unknown-tag": "—",
+        "state-icons": {
+            "paused": "⏸",
+            "playing": "▶"
+        },
+        "interval": 2,
+        "tooltip": true,
+        "tooltip-format": "MPD · {artist} — {album}\n{title} · {volume}% · repeat:{repeat} random:{random}",
+        "on-click": "mpc toggle",
+        "on-click-middle": "mpc stop",
+        "on-scroll-up": "mpc seek +0:10",
+        "on-scroll-down": "mpc seek -0:10"
+    },
+
+    "custom/media": {
+        "format": "🎵 {text}",
+        "return-type": "json",
+        "max-length": 45,
+        "escape": true,
+        "exec": "$HOME/.config/waybar/scripts/media.sh",
+        "on-click": "playerctl play-pause",
+        "on-click-middle": "playerctl -p spotify play-pause",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous"
+    },
+
+    "custom/screenshot": {
+        "format": "📸",
+        "tooltip": true,
+        "tooltip-format": "LMB: area → clipboard\nMMB: screen → file\nRMB: window → clipboard",
+        "on-click": "grimshot --notify copy area",
+        "on-click-middle": "grimshot --notify save output ~/Pictures",
+        "on-click-right": "grimshot --notify copy window"
+    },
+
+    "custom/cpu-usage": {
+        "format": "🧠 {text}",
+        "return-type": "json",
+        "exec": "$HOME/.config/waybar/scripts/usage-graph.sh cpu",
+        "tooltip": true
+    },
+
+    "custom/memory-usage": {
+        "format": "🐏 {text}",
+        "return-type": "json",
+        "exec": "$HOME/.config/waybar/scripts/usage-graph.sh memory",
+        "tooltip": true
+    },
+
     "idle_inhibitor": {
         "format": "{icon}",
         "format-icons": {
-            "activated": "",
-            "deactivated": ""
-        }
+            "activated": "⏰",
+            "deactivated": "😴"
+        },
+        "tooltip": true
     },
+
     "tray": {
-        // "icon-size": 21,
-        "spacing": 10,
-        // "icons": {
-        //   "blueman": "bluetooth",
-        //   "TelegramDesktop": "$HOME/.local/share/icons/hicolor/16x16/apps/telegram.png"
-        // }
+        "icon-size": 16,
+        "spacing": 8
     },
+
     "clock": {
-        // "timezone": "America/New_York",
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "format-alt": "{:%Y-%m-%d}"
+        "format-alt": "{:%Y-%m-%d} 📅",
+        "format": "🕐 {:%H:%M}",
+        "interval": 1
     },
-    "cpu": {
-        "format": "{usage}% ",
-        "tooltip": false
+
+    "clock#utc": {
+        "timezone": "Etc/UTC",
+        "format": "🌍 {:%H:%M}",
+        "tooltip-format": "UTC · {:%A, %d %B %Y %H:%M}",
+        "interval": 1
     },
-    "memory": {
-        "format": "{}% "
-    },
+
     "temperature": {
-        // "thermal-zone": 12,
-         "hwmon-path": "/sys/class/hwmon/hwmon10/temp1_input",
+        "hwmon-search-type": "coretemp",
+        "input-filename": "temp1_input",
         "critical-threshold": 80,
-        // "format-critical": "{temperatureC}°C {icon}",
-        "format": "{temperatureC}°C {icon}",
-        "format-icons": ["", "", ""]
+        "tooltip": true,
+        "tooltip-format": "{temperatureC}°C (critical @ 80°C)",
+        "format-critical": "🔥 {temperatureC}°C",
+        "format": "{temperatureC}°C"
     },
+
     "backlight": {
-        // "device": "acpi_video1",
-        "format": "{percent}% {icon}",
-        "format-icons": ["🌑", "🌘", "🌗", "🌖", "🌕"]
+        "format": "☀ {percent}%",
+        "format-icons": ["🌑", "🌘", "🌗", "🌖", "🌕"],
+        "on-scroll-up": "brightnessctl set 5%+",
+        "on-scroll-down": "brightnessctl set 5%-"
     },
+
     "battery": {
         "states": {
-            // "good": 95,
             "warning": 30,
             "critical": 15
         },
         "format": "{capacity}% {icon}",
-        "format-full": "{capacity}% {icon}",
-        "format-charging": "{capacity}% ",
-        "format-plugged": "{capacity}% ",
-        "format-alt": "{time} {icon}",
-        // "format-good": "", // An empty format will hide the module
-        // "format-full": "",
-        "format-icons": ["", "", "", "", ""]
+        "format-full": "{capacity}% ✅",
+        "format-charging": "{capacity}% ⚡",
+        "format-plugged": "{capacity}% 🔌",
+        "format-alt": "⏳ {time}",
+        "tooltip-format": "{capacity}% · {time}",
+        "format-icons": ["🪫", "🪫", "🔋", "🔋", "🔋"]
     },
-    "battery#bat2": {
-        "bat": "BAT2"
+
+    "sway/language": {
+        "format": "{short} {variant}",
+        "tooltip": true,
+        "tooltip-format": "{long}\nKlik: sledeći raspored",
+        "on-click": "swaymsg input type:keyboard xkb_switch_layout next",
+        "on-click-right": "swaymsg input type:keyboard xkb_switch_layout 0"
     },
+
     "power-profiles-daemon": {
-      "format": "{icon}",
-      "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
-      "tooltip": true,
-      "format-icons": {
-        "default": "",
-        "performance": "",
-        "balanced": "",
-        "power-saver": ""
-      }
+        "format": "{icon}",
+        "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+        "tooltip": true,
+        "format-icons": {
+            "default": "⚖",
+            "performance": "🚀",
+            "balanced": "⚖",
+            "power-saver": "🍃"
+        }
     },
+
     "network": {
-        // "interface": "wlp2*", // (Optional) To force the use of this interface
-        "format-wifi": "{essid} ({signalStrength}%) ",
-        "format-ethernet": "{ipaddr}/{cidr} ",
-        "tooltip-format": "{ifname} via {gwaddr} ",
-        "format-linked": "{ifname} (No IP) ",
-        "format-disconnected": "Disconnected ⚠",
-        "format-alt": "{ifname}: {ipaddr}/{cidr}"
+        "format-wifi": "📶 {essid} ({signalStrength}%)",
+        "format-ethernet": "🌐 {ipaddr}/{cidr}",
+        "tooltip-format": "{ifname} via {gwaddr}\n{ipaddr}/{cidr}",
+        "format-linked": "{ifname} (No IP)",
+        "format-disconnected": "⚠ Disconnected",
+        "format-alt": "{ifname}: {ipaddr}/{cidr}",
+        "on-click": "nm-connection-editor",
+        "on-click-right": "nmcli radio wifi toggle"
     },
+
     "pulseaudio": {
-        // "scroll-step": 1, // %, can be a float
+        "scroll-step": 2,
         "format": "{volume}% {icon} {format_source}",
-        "format-bluetooth": "{volume}% {icon} {format_source}",
-        "format-bluetooth-muted": " {icon} {format_source}",
-        "format-muted": " {format_source}",
-        "format-source": "{volume}% ",
-        "format-source-muted": "",
+        "format-bluetooth": "{volume}% {icon}🎧 {format_source}",
+        "format-bluetooth-muted": "🔇 {icon}🎧 {format_source}",
+        "format-muted": "🔇 {format_source}",
+        "format-source": "🎤 {volume}%",
+        "format-source-muted": "🎙 0%",
         "format-icons": {
-            "headphone": "",
-            "hands-free": "",
-            "headset": "",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["", "", ""]
+            "headphone": "🎧",
+            "hands-free": "🎧",
+            "headset": "🎧",
+            "phone": "📱",
+            "portable": "📱",
+            "car": "🚗",
+            "default": ["🔈", "🔉", "🔊"]
         },
-        "on-click": "pavucontrol"
+        "tooltip-format": "{volume}% · {desc}\nInput: {source_desc}",
+        "on-click": "pavucontrol",
+        "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
     },
-    "custom/media": {
-        "format": "{icon} {text}",
-        "return-type": "json",
-        "max-length": 40,
-        "format-icons": {
-            "spotify": "",
-            "default": "🎜"
-        },
-        "escape": true,
-        "exec": "$HOME/.config/waybar/mediaplayer.py 2> /dev/null" // Script in resources folder
-        // "exec": "$HOME/.config/waybar/mediaplayer.py --player spotify 2> /dev/null" // Filter player based on name
-    },
+
     "custom/power": {
-        "format" : "⏻ ",
-		"tooltip": false,
-		"menu": "on-click",
-		"menu-file": "$HOME/.config/waybar/power_menu.xml", // Menu file in resources folder
-		"menu-actions": {
-			"shutdown": "shutdown",
-			"reboot": "reboot",
-			"suspend": "systemctl suspend",
-			"hibernate": "systemctl hibernate"
-		}
+        "format": "⏻",
+        "tooltip": true,
+        "tooltip-format": "Power menu",
+        "on-click": "$HOME/.config/waybar/scripts/powermenu.sh"
     }
 }

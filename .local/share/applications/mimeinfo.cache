@@ -1,1 +1,5 @@
 [MIME Cache]
+application/x-xpinstall=thunderbird.desktop;
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop;
+x-scheme-handler/jetbrains=jetbrainsd.desktop;
+x-scheme-handler/mailto=thunderbird.desktop;
