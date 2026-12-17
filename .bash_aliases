@@ -46,3 +46,10 @@ alias mon-cpu='btop'
 
 # 5. Provera da li browser koristi GPU (FFmpeg/VAAPI)
 alias check-codecs='vainfo'
+
+# Trivy - run it like this: 'trivy image nginx:latest'
+#
+alias trivy="docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /var/cache/trivy:/root/.cache/ aquasec/trivy image --image-src remote"
+
+alias claudezgx="claude --append-system-prompt='This session uses a shared self-hosted model (max 12 parallel requests). Use at most 10 subagents at a time, prefer sequential work, do not use workflows/fan-out over many files, and do not start bulk LLM jobs without asking first.'"
+
