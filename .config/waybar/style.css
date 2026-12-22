@@ -1,25 +1,25 @@
 /* Catppuccin Mocha — waybar pill theme */
 
-@define-color base   #1e1e2e;
-@define-color mantle #181825;
-@define-color crust  #11111b;
-@define-color text   #cdd6f4;
-@define-color surface0 #313244;
-@define-color surface1 #45475a;
-@define-color overlay0 #6c7086;
-@define-color blue     #89b4fa;
-@define-color lavender #b4befe;
-@define-color sapphire #74c7ec;
-@define-color teal     #94e2d5;
-@define-color green    #a6e3a1;
-@define-color yellow   #f9e2af;
-@define-color peach    #fab387;
-@define-color maroon   #eba0ac;
-@define-color red      #f38ba8;
-@define-color mauve    #cba6f7;
-@define-color pink     #f5c2e7;
-@define-color flamingo #f2cdcd;
-@define-color rosewater #f5e0dc;
+@define-color base   #faf4ed;
+@define-color mantle #fffaf3;
+@define-color crust  #f2e9e1;
+@define-color text   #575279;
+@define-color surface0 #f0e7df;
+@define-color surface1 #e0dad3;
+@define-color overlay0 #9c97a8;
+@define-color blue     #56949f;
+@define-color lavender #907aa9;
+@define-color sapphire #286983;
+@define-color teal     #148588;
+@define-color green    #4d9466;
+@define-color yellow   #ea9d34;
+@define-color peach    #d7827e;
+@define-color maroon   #a2596f;
+@define-color red      #b4637a;
+@define-color mauve    #9a86b5;
+@define-color pink     #eb6d92;
+@define-color flamingo #e09184;
+@define-color rosewater #656080;
 
 * {
     font-family: 'Noto Sans Mono', 'Noto Color Emoji', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', monospace;
@@ -28,7 +28,7 @@
 }
 
 window#waybar {
-    background-color: rgba(24, 24, 37, 0.75); /* mantle, polu-providno */
+    background-color: rgba(255, 250, 243, 0.75); /* mantle, polu-providno */
     border: none;
     color: @text;
 }
@@ -45,6 +45,7 @@ window#waybar.hidden {
 #privacy-item,
 #idle_inhibitor,
 #custom-screenshot,
+#custom-theme,
 #custom-cpu-usage,
 #custom-memory-usage,
 #temperature,
@@ -165,6 +166,14 @@ window#waybar.hidden {
 }
 #idle_inhibitor.activated {
     background-color: @yellow;
+    color: @crust;
+}
+
+#custom-theme {
+    color: @mauve;
+}
+#custom-theme:hover {
+    background-color: @mauve;
     color: @crust;
 }
 

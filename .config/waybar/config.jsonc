@@ -34,6 +34,7 @@
         "battery",
         "clock",
         "tray",
+        "custom/theme",
         "custom/power"
     ],
 
@@ -261,6 +262,16 @@
         "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
         "on-scroll-up": "$HOME/.config/waybar/scripts/volume.sh up",
         "on-scroll-down": "$HOME/.config/waybar/scripts/volume.sh down"
+    },
+
+    "custom/theme": {
+        "format": "🎨 {text}",
+        "tooltip": true,
+        "tooltip-format": "Aktivna tema\nLMB: sledeća · RMB: prethodna",
+        "exec": "$HOME/.local/bin/way-theme status",
+        "interval": 5,
+        "on-click": "$HOME/.local/bin/way-theme next",
+        "on-click-right": "$HOME/.local/bin/way-theme prev"
     },
 
     "custom/power": {
