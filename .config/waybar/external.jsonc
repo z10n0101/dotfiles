@@ -1,0 +1,290 @@
+// -*- mode: jsonc -*-
+{
+    "layer": "top",
+    "output": "!eDP-1",
+    "position": "top",
+    "height": 32,
+    "spacing": 2,
+    "margin-top": 0,
+    "margin-bottom": 0,
+
+    "modules-left": [
+        "custom/launcher",
+        "sway/workspaces",
+        "sway/mode",
+        "sway/scratchpad",
+        "sway/window"
+    ],
+    "modules-center": [
+        "mpd",
+        "custom/media"
+    ],
+    "modules-right": [
+        "privacy",
+        "idle_inhibitor",
+        "custom/screenshot",
+        "temperature",
+        "custom/ext-monitor",
+        "custom/cpu-usage",
+        "custom/memory-usage",
+        "pulseaudio",
+        "network",
+        "power-profiles-daemon",
+        "sway/language",
+        "battery",
+        "clock",
+        "tray",
+        "custom/theme",
+        "custom/power"
+    ],
+
+    "custom/launcher": {
+        "format": "🐧",
+        "tooltip": false,
+        "on-click": "rofi -show drun",
+        "on-click-right": "rofi -show run"
+    },
+
+    "sway/workspaces": {
+        "disable-scroll": false,
+        "all-outputs": false,
+        "warp-on-scroll": false,
+        "format": "{name} {icon}",
+        "format-icons": {
+            "1": "🖥",
+            "2": "🌐",
+            "3": "💼",
+            "4": "🎵",
+            "5": "💬",
+            "urgent": "🚨",
+            "default": "○"
+        }
+    },
+
+    "sway/mode": {
+        "format": "<span style=\"italic\">{}</span>"
+    },
+
+    "sway/scratchpad": {
+        "format": "{icon} {count}",
+        "show-empty": false,
+        "format-icons": ["", "📦"],
+        "tooltip": true,
+        "tooltip-format": "{app}: {title}"
+    },
+
+    "sway/window": {
+        "max-length": 40,
+        "tooltip": false
+    },
+
+    "privacy": {
+        "icon-size": 14,
+        "tooltip": true,
+        "transition_duration": 500,
+        "modules": [
+            { "type": "screenshare", "tooltip": true, "tooltip-icon-size": 24 },
+            { "type": "audio-in", "tooltip": true, "tooltip-icon-size": 24 }
+        ]
+    },
+
+    // Audio visualizer — uncomment after: sudo dnf install cava
+    // "cava": {
+    //     "framerate": 60,
+    //     "autosens": true,
+    //     "bars": 12,
+    //     "bar-delimiter": "",
+    //     "bar-char-underline": "▁",
+    //     "bar-char-overline": "▇",
+    //     "color": { "color1": "#b4befe" }
+    // },
+
+    // MPD (ncmpcpp svira preko MPD-a) — priča direktno sa serverom, ne treba MPRIS
+    "mpd": {
+        "format": "{stateIcon} {artist} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) {volume}%",
+        "format-disconnected": "",
+        "format-stopped": "",
+        "format-paused": "⏸ {artist} - {title}",
+        "unknown-tag": "—",
+        "state-icons": {
+            "paused": "⏸",
+            "playing": "▶"
+        },
+        "interval": 2,
+        "tooltip": true,
+        "tooltip-format": "MPD · {artist} — {album}\n{title} · {volume}% · repeat:{repeat} random:{random}",
+        "on-click": "mpc toggle",
+        "on-click-middle": "mpc stop",
+        "on-scroll-up": "mpc seek +0:10",
+        "on-scroll-down": "mpc seek -0:10"
+    },
+
+    "custom/media": {
+        "format": "🎵 {text}",
+        "return-type": "json",
+        "max-length": 45,
+        "escape": true,
+        "exec": "$HOME/.config/waybar/scripts/media.sh",
+        "on-click": "playerctl play-pause",
+        "on-click-middle": "playerctl -p spotify play-pause",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous"
+    },
+
+    "custom/screenshot": {
+        "format": "📸",
+        "tooltip": true,
+        "tooltip-format": "Sve ide u ~/Pictures:\nLMB: selektuj oblast\nMMB: ceo ekran odmah\nRMB: klikni na prozor\nEsc = odustani",
+        "on-click": "$HOME/.config/waybar/scripts/shot.sh area save",
+        "on-click-middle": "$HOME/.config/waybar/scripts/shot.sh output save",
+        "on-click-right": "$HOME/.config/waybar/scripts/shot.sh window save"
+    },
+
+    "custom/cpu-usage": {
+        "format": "🧠 {text}",
+        "return-type": "json",
+        "exec": "$HOME/.config/waybar/scripts/usage-graph.sh cpu",
+        "tooltip": true
+    },
+
+    "custom/memory-usage": {
+        "format": "🐏 {text}",
+        "return-type": "json",
+        "exec": "$HOME/.config/waybar/scripts/usage-graph.sh memory",
+        "tooltip": true
+    },
+
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "⏰",
+            "deactivated": "😴"
+        },
+        "tooltip": true
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    },
+
+    "clock": {
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+        "format-alt": "{:%Y-%m-%d} 📅",
+        "format": "🕐 {:%H:%M}",
+        "interval": 1
+    },
+
+    "temperature": {
+        "hwmon-search-type": "coretemp",
+        "input-filename": "temp1_input",
+        "critical-threshold": 80,
+        "tooltip": true,
+        "tooltip-format": "{temperatureC}°C (critical @ 80°C)",
+        "format-critical": "🔥 {temperatureC}°C",
+        "format": "{temperatureC}°C"
+    },
+
+    // Laptop ekran (eDP-1) — samo na laptop traci
+    // Eksterni ASUS PA278CV (DP-1) — samo na eksternoj traci, over DDC/CI
+    "custom/ext-monitor": {
+        "format": "🖥 {text}",
+        "return-type": "json",
+        "exec-if": "$HOME/.config/waybar/scripts/extmon.sh available",
+        "exec": "$HOME/.config/waybar/scripts/extmon.sh get",
+        "interval": 3,
+        "tooltip": true,
+        "on-scroll-up": "$HOME/.config/waybar/scripts/extmon.sh up",
+        "on-scroll-down": "$HOME/.config/waybar/scripts/extmon.sh down",
+        "on-click": "$HOME/.config/waybar/scripts/extmon.sh cup",
+        "on-click-right": "$HOME/.config/waybar/scripts/extmon.sh cdown",
+        "on-click-middle": "$HOME/.config/waybar/scripts/extmon.sh sync"
+    },
+
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{capacity}% {icon}",
+        "format-full": "{capacity}% ✅",
+        "format-charging": "{capacity}% ⚡",
+        "format-plugged": "{capacity}% 🔌",
+        "format-alt": "⏳ {time}",
+        "tooltip-format": "{capacity}% · {time}",
+        "format-icons": ["🪫", "🪫", "🔋", "🔋", "🔋"]
+    },
+
+    "sway/language": {
+        "format": "{short} {variant}",
+        "tooltip": true,
+        "tooltip-format": "{long}\nKlik: sledeći raspored",
+        "on-click": "swaymsg input type:keyboard xkb_switch_layout next",
+        "on-click-right": "swaymsg input type:keyboard xkb_switch_layout 0"
+    },
+
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+        "tooltip": true,
+        "format-icons": {
+            "default": "⚖",
+            "performance": "🚀",
+            "balanced": "⚖",
+            "power-saver": "🍃"
+        }
+    },
+
+    "network": {
+        "format-wifi": "📶 {essid} ({signalStrength}%)",
+        "format-ethernet": "🌐 {ipaddr}/{cidr}",
+        "tooltip-format": "{ifname} via {gwaddr}\n{ipaddr}/{cidr}",
+        "format-linked": "{ifname} (No IP)",
+        "format-disconnected": "⚠ Disconnected",
+        "format-alt": "{ifname}: {ipaddr}/{cidr}",
+        "format-alt-click": "click",
+        "on-click-middle": "nm-connection-editor",
+        "on-click-right": "nmcli radio wifi toggle"
+    },
+
+    "pulseaudio": {
+        "scroll-step": 2,
+        "format": "{volume}% {icon} {format_source}",
+        "format-bluetooth": "{volume}% {icon} {format_source}",
+        "format-bluetooth-muted": "🔇 {icon} {format_source}",
+        "format-muted": "🔇 {format_source}",
+        "format-source": "🎤 {volume}%",
+        "format-source-muted": "🎙 0%",
+        "format-icons": {
+            "headphone": "🎧",
+            "hands-free": "🎧",
+            "headset": "🎧",
+            "phone": "📱",
+            "portable": "📱",
+            "car": "🚗",
+            "default": ["🔈", "🔉", "🔊"]
+        },
+        "tooltip-format": "{volume}% · {desc}\nInput: {source_desc}",
+        "on-click": "pavucontrol",
+        "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        "on-scroll-up": "$HOME/.config/waybar/scripts/volume.sh up",
+        "on-scroll-down": "$HOME/.config/waybar/scripts/volume.sh down"
+    },
+
+    "custom/theme": {
+        "format": "🎨 {text}",
+        "tooltip": true,
+        "tooltip-format": "Aktivna tema\nLMB: sledeća · RMB: prethodna",
+        "exec": "$HOME/.local/bin/way-theme status",
+        "interval": 5,
+        "on-click": "$HOME/.local/bin/way-theme next",
+        "on-click-right": "$HOME/.local/bin/way-theme prev"
+    },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": true,
+        "tooltip-format": "Power menu",
+        "on-click": "$HOME/.config/waybar/scripts/powermenu.sh"
+    }
+}

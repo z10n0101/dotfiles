@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Watchdog za glavnu (laptop) waybar instancu — config.jsonc je podrazumevana.
+# Koristi se jer sway NE respawn-uje uvek bar dete posle kill -9.
+set -u
+until ! pgrep -x sway >/dev/null 2>&1; do
+    waybar
+    pgrep -x sway >/dev/null 2>&1 || break
+    sleep 1
+done

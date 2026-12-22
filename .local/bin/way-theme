@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# way-theme — menja temu celog desktopa: waybar (style.css), sway borderi
+# (90-look.conf) i foot terminal. Teme su u ~/.config/themes/<name>.conf
+# kao parovi uloga=hex; zamena ide hex→hex kroz sve fajlove odjednom.
+#
+#   way-theme            status
+#   way-theme next|prev  ciklus (klijenti: waybar modul, taster)
+#   way-theme apply <name>
+set -euo pipefail
+
+DIR="${XDG_CONFIG_HOME:-$HOME/.config}/themes"
+CUR_FILE="$DIR/current"
+TARGETS=(
+    "$HOME/.config/waybar/style.css"
+    "$HOME/.config/sway/config.d/90-look.conf"
+    "$HOME/.config/foot/foot.ini"
+)
+ROLES="base mantle crust text subtext1 subtext0 surface0 surface1 surface2
+overlay0 blue lavender sapphire sky teal green yellow peach maroon red
+mauve pink flamingo rosewater"
+
+themes() {
+    local f
+    for f in "$DIR"/*.conf; do
+        [ -e "$f" ] && basename "$f" .conf
+    done | sort
+}
+
+color() { # <tema> <uloga>
+    sed -n "s/^$2=\([0-9a-fA-F]\{6\}\)[[:space:]]*$/\1/p" "$DIR/$1.conf" | tr 'A-F' 'a-f' | head -1
+}
+
+hex2dec3() { # <hex6> -> "r, g, b" (format mora da miriše na CSS rgba)
+    local h=$1
+    printf '%d, %d, %d' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"
+}
+
+current() { cat "$CUR_FILE" 2>/dev/null || true; }
+
+swaymsg_quiet() { swaymsg "$@" >/dev/null 2>&1 || true; }
+
+cur=$(current)
+case "${1:-status}" in
+    status)
+        echo "${cur:-nijedna}"
+        exit 0
+        ;;
+esac
+
+mapfile -t list < <(themes)
+[ "${#list[@]}" -eq 0 ] && { echo "way-theme: nema tema u $DIR" >&2; exit 1; }
+
+idx=-1
+for i in "${!list[@]}"; do
+    [ "${list[$i]}" = "$cur" ] && idx=$i
+done
+
+new="$cur"
+case "$1" in
+    next) [ "$idx" -lt 0 ] && idx=-1
+          new="${list[$(( (idx+1) % ${#list[@]} ))]}" ;;
+    prev) [ "$idx" -lt 0 ] && idx=0
+          new="${list[$(( (idx-1+${#list[@]}) % ${#list[@]} ))]}" ;;
+    apply) new="${2:?treba ime teme}"
+           [ -f "$DIR/$new.conf" ] || { echo "way-theme: nepoznata tema '$new'" >&2; exit 1; } ;;
+    *) echo "usage: way-theme [status|next|prev|apply <name>]" >&2; exit 1 ;;
+esac
+
+if [ "$new" = "$cur" ] && [ "$1" != apply ]; then
+    exit 0
+fi
+[ -z "$cur" ] && cur="$new"   # prvi put: samo ofarbi, bez preslikavanja
+
+# mapa star->nov hex po ulozi; jedna perl-prolaz zamenom (bez lančanja)
+map=()
+for r in $ROLES; do
+    o=$(color "$cur" "$r"); n=$(color "$new" "$r")
+    [ -n "$o" ] && [ -n "$n" ] && map+=("$o" "$n")
+done
+# stara tema MORA imati jedinstvene hex-ove: inače se dva hex-a sudare u
+# mapi i povratak teme ofarba pogrešne uloge
+dups=$(printf '%s\n' "${map[@]}" | awk 'NR % 2' | sort | uniq -d)
+if [ -n "$dups" ]; then
+    echo "way-theme: tema '$cur' ima duplirane hex-ove: $(echo $dups) — popravi temu" >&2
+    exit 1
+fi
+export WTMAP="${map[*]}"
+
+# providna traka: rgba(<r>, <g>, <b>, 0.75) u CSS-u prati mantle
+export WTTRIPLE="$(hex2dec3 "$(color "$cur" mantle)")|$(hex2dec3 "$(color "$new" mantle)")"
+
+for f in "${TARGETS[@]}"; do
+    [ -f "$f" ] || continue
+    perl -i -pe 'BEGIN { %m = split /\s+/, $ENV{WTMAP}; ($o, $n) = split /\|/, $ENV{WTTRIPLE} }
+                 s/\Q$o\E/$n/g;
+                 s/([0-9a-fA-F]{6})/exists $m{lc $1} ? $m{lc $1} : $1/ge' "$f"
+done
+
+# borderi odmah, bez sway reload-a
+swaymsg_quiet "client.focused #$(color "$new" lavender) #$(color "$new" mantle) #$(color "$new" text) #$(color "$new" blue) #$(color "$new" lavender)"
+swaymsg_quiet "client.focused_inactive #$(color "$new" surface1) #$(color "$new" crust) #$(color "$new" subtext1) #$(color "$new" overlay0) #$(color "$new" surface1)"
+swaymsg_quiet "client.unfocused #$(color "$new" surface0) #$(color "$new" crust) #$(color "$new" overlay0) #$(color "$new" surface0) #$(color "$new" surface0)"
+swaymsg_quiet "client.urgent #$(color "$new" red) #$(color "$new" base) #$(color "$new" red) #$(color "$new" red) #$(color "$new" red)"
+swaymsg_quiet "client.placeholder #$(color "$new" surface0) #$(color "$new" crust) #$(color "$new" text) #$(color "$new" surface0) #$(color "$new" surface0)"
+swaymsg_quiet "client.background #$(color "$new" crust)"
+
+# waybar mora POTPUNO da restartuje da bi učitao novi CSS:
+#  - USR2 "reload" puca (GLib abort) kad radi više instanci istog
+#    GApplication-a, a nas je dve (laptop + eksterna)
+#  - zato: sigKILL, pa respawn — main podiže sway (bar child),
+#    eksternu podnosi ~/.local/bin/waybar-external watchdog
+# Odloženo (setsid+sleep) jer je way-theme često dete on-click handlera.
+setsid sh -c 'sleep 0.5; pkill -9 -x waybar' >/dev/null 2>&1 &
+# foot: osveži postojeće termine (best-effort)
+pkill -USR2 footserver 2>/dev/null || true
+pkill -USR2 -x foot 2>/dev/null || true
+
+echo "$new" > "$CUR_FILE"
+notify-send -a way-theme "🎨 Tema: ${new#*-}" 2>/dev/null || true

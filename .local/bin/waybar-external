@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Watchdog za eksternu waybar instancu: drži je živom dok god sway radi
+# (sway ne respawn-uje 'exec' decu, a USR2-restart ume da ubije proces).
+set -u
+until ! pgrep -x sway >/dev/null 2>&1; do
+    waybar -c "$HOME/.config/waybar/external.jsonc"
+    pgrep -x sway >/dev/null 2>&1 || break
+    sleep 1
+done
