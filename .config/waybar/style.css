@@ -55,7 +55,6 @@ window#waybar.hidden {
 #language,
 #battery,
 #clock,
-#custom-keyboard,
 #tray,
 #custom-power,
 #custom-launcher,
@@ -226,13 +225,6 @@ window#waybar.hidden {
 
 /* ── sat ───────────────────────────────────────────────── */
 #clock           { color: @lavender; }
-#clock#utc       { color: @teal; }
-
-/* ── keyboard LEDs (custom/keyboard) ───────────────────── */
-#custom-keyboard {
-    padding: 0 12px;
-    letter-spacing: 0.5px;
-}
 
 /* ── tray ──────────────────────────────────────────────── */
 #tray {

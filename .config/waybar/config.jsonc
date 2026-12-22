@@ -1,6 +1,7 @@
 // -*- mode: jsonc -*-
 {
     "layer": "top",
+    "output": "eDP-1",
     "position": "top",
     "height": 32,
     "spacing": 2,
@@ -32,14 +33,12 @@
         "sway/language",
         "battery",
         "clock",
-        "clock#utc",
-        "custom/keyboard",
         "tray",
         "custom/power"
     ],
 
     "custom/launcher": {
-        "format": "🚀",
+        "format": "🐧",
         "tooltip": false,
         "on-click": "rofi -show drun",
         "on-click-right": "rofi -show run"
@@ -47,7 +46,7 @@
 
     "sway/workspaces": {
         "disable-scroll": false,
-        "all-outputs": true,
+        "all-outputs": false,
         "warp-on-scroll": false,
         "format": "{name} {icon}",
         "format-icons": {
@@ -57,7 +56,6 @@
             "4": "🎵",
             "5": "💬",
             "urgent": "🚨",
-            "focused": "◉",
             "default": "○"
         }
     },
@@ -77,13 +75,6 @@
     "sway/window": {
         "max-length": 40,
         "tooltip": false
-    },
-
-    "custom/keyboard": {
-        "format": "{}",
-        "return-type": "json",
-        "exec": "$HOME/.config/waybar/scripts/keyboard-leds.sh",
-        "tooltip": true
     },
 
     "privacy": {
@@ -142,10 +133,10 @@
     "custom/screenshot": {
         "format": "📸",
         "tooltip": true,
-        "tooltip-format": "LMB: area → clipboard\nMMB: screen → file\nRMB: window → clipboard",
-        "on-click": "grimshot --notify copy area",
-        "on-click-middle": "grimshot --notify save output ~/Pictures",
-        "on-click-right": "grimshot --notify copy window"
+        "tooltip-format": "Sve ide u ~/Pictures:\nLMB: selektuj oblast\nMMB: ceo ekran odmah\nRMB: klikni na prozor\nEsc = odustani",
+        "on-click": "$HOME/.config/waybar/scripts/shot.sh area save",
+        "on-click-middle": "$HOME/.config/waybar/scripts/shot.sh output save",
+        "on-click-right": "$HOME/.config/waybar/scripts/shot.sh window save"
     },
 
     "custom/cpu-usage": {
@@ -183,13 +174,6 @@
         "interval": 1
     },
 
-    "clock#utc": {
-        "timezone": "Etc/UTC",
-        "format": "🌍 {:%H:%M}",
-        "tooltip-format": "UTC · {:%A, %d %B %Y %H:%M}",
-        "interval": 1
-    },
-
     "temperature": {
         "hwmon-search-type": "coretemp",
         "input-filename": "temp1_input",
@@ -200,8 +184,10 @@
         "format": "{temperatureC}°C"
     },
 
+    // Laptop ekran (eDP-1) — samo na laptop traci
     "backlight": {
-        "format": "☀ {percent}%",
+        "output": "eDP-1",
+        "format": "💻 ☀ {percent}%",
         "format-icons": ["🌑", "🌘", "🌗", "🌖", "🌕"],
         "on-scroll-up": "brightnessctl set 5%+",
         "on-scroll-down": "brightnessctl set 5%-"
@@ -248,15 +234,16 @@
         "format-linked": "{ifname} (No IP)",
         "format-disconnected": "⚠ Disconnected",
         "format-alt": "{ifname}: {ipaddr}/{cidr}",
-        "on-click": "nm-connection-editor",
+        "format-alt-click": "click",
+        "on-click-middle": "nm-connection-editor",
         "on-click-right": "nmcli radio wifi toggle"
     },
 
     "pulseaudio": {
         "scroll-step": 2,
         "format": "{volume}% {icon} {format_source}",
-        "format-bluetooth": "{volume}% {icon}🎧 {format_source}",
-        "format-bluetooth-muted": "🔇 {icon}🎧 {format_source}",
+        "format-bluetooth": "{volume}% {icon} {format_source}",
+        "format-bluetooth-muted": "🔇 {icon} {format_source}",
         "format-muted": "🔇 {format_source}",
         "format-source": "🎤 {volume}%",
         "format-source-muted": "🎙 0%",
@@ -271,7 +258,9 @@
         },
         "tooltip-format": "{volume}% · {desc}\nInput: {source_desc}",
         "on-click": "pavucontrol",
-        "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+        "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        "on-scroll-up": "$HOME/.config/waybar/scripts/volume.sh up",
+        "on-scroll-down": "$HOME/.config/waybar/scripts/volume.sh down"
     },
 
     "custom/power": {
