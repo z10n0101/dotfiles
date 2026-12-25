@@ -1,25 +1,25 @@
 /* Catppuccin Mocha — waybar pill theme */
 
-@define-color base   #faf4ed;
-@define-color mantle #fffaf3;
-@define-color crust  #f2e9e1;
-@define-color text   #575279;
-@define-color surface0 #f0e7df;
-@define-color surface1 #e0dad3;
-@define-color overlay0 #9c97a8;
-@define-color blue     #56949f;
-@define-color lavender #907aa9;
-@define-color sapphire #286983;
-@define-color teal     #148588;
-@define-color green    #4d9466;
-@define-color yellow   #ea9d34;
-@define-color peach    #d7827e;
-@define-color maroon   #a2596f;
-@define-color red      #b4637a;
-@define-color mauve    #9a86b5;
-@define-color pink     #eb6d92;
-@define-color flamingo #e09184;
-@define-color rosewater #656080;
+@define-color base   #eff1f5;
+@define-color mantle #e6e9ef;
+@define-color crust  #dce0e8;
+@define-color text   #4c4f69;
+@define-color surface0 #ccd0da;
+@define-color surface1 #bcc0cc;
+@define-color overlay0 #9ca0b0;
+@define-color blue     #1e66f5;
+@define-color lavender #7287fd;
+@define-color sapphire #209fb5;
+@define-color teal     #179299;
+@define-color green    #40a02b;
+@define-color yellow   #df8e1d;
+@define-color peach    #fe640b;
+@define-color maroon   #e64553;
+@define-color red      #d20f39;
+@define-color mauve    #8839ef;
+@define-color pink     #ea76cb;
+@define-color flamingo #dd7878;
+@define-color rosewater #dc8a78;
 
 * {
     font-family: 'Noto Sans Mono', 'Noto Color Emoji', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', monospace;
@@ -28,7 +28,7 @@
 }
 
 window#waybar {
-    background-color: rgba(255, 250, 243, 0.75); /* mantle, polu-providno */
+    background-color: rgba(230, 233, 239, 0.75); /* mantle, polu-providno */
     border: none;
     color: @text;
 }

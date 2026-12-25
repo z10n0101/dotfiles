@@ -100,8 +100,15 @@
     // },
 
     // MPD (ncmpcpp svira preko MPD-a) — priča direktno sa serverom, ne treba MPRIS
+    // Na laptopu kraći artist/naslov da traka ne pobegne sa ekrana (eDP-1 = 1920px)
     "mpd": {
         "format": "{stateIcon} {artist} - {title} ({elapsedTime:%M:%S}/{totalTime:%M:%S}) {volume}%",
+        "artist": {
+            "max-length": 16
+        },
+        "title": {
+            "max-length": 24
+        },
         "format-disconnected": "",
         "format-stopped": "",
         "format-paused": "⏸ {artist} - {title}",
@@ -266,6 +273,7 @@
 
     "custom/theme": {
         "format": "🎨 {text}",
+        "max-length": 9,
         "tooltip": true,
         "tooltip-format": "Aktivna tema\nLMB: sledeća · RMB: prethodna",
         "exec": "$HOME/.local/bin/way-theme status",
